@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | TAR AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background:
+                radial-gradient(circle at 15% 20%, #123c75 0%, transparent 35%),
+                radial-gradient(circle at 85% 80%, #102a58 0%, transparent 35%),
+                #050914;
+            color: white;
+            padding: 20px;
+        }
+
+        .register-box {
+            width: 100%;
+            max-width: 430px;
+            padding: 40px;
+            background: rgba(15, 27, 48, 0.85);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 22px;
+            box-shadow: 0 0 50px rgba(37, 99, 235, 0.18);
+            backdrop-filter: blur(15px);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #60a5fa;
+            text-shadow: 0 0 20px #2563eb;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #8da4c5;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #91a2bb;
+            font-size: 14px;
+            margin: 9px 0 25px;
+        }
+
+        label {
+            display: block;
+            margin: 17px 0 8px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            background: #091426;
+            border: 1px solid #263b5b;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 12px #2563eb55;
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 28px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #2563eb, #0ea5e9);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 22px #2563eb88;
+        }
+
+        .error {
+            color: #f87171;
+            text-align: center;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .bottom {
+            text-align: center;
+            margin-top: 24px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            color: #93c5fd;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 11px;
+            color: #52647e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-box">
+
+        <div class="logo">✦ TAR <span>AI</span></div>
+        <p class="tagline">YOUR PERSONAL AI ASSISTANT</p>
+
+        <h2>Create Account</h2>
+        <p class="subtitle">Start your journey with TAR AI</p>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            <label>Full Name</label>
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter your full name"
+                required
+                maxlength="100"
+            >
+
+            <label>Email Address</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email address"
+                required
+                maxlength="254"
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Create a password (8+ characters)"
+                required
+                minlength="8"
+            >
+
+            <button type="submit">Create Account →</button>
+
+        </form>
+
+        <p class="bottom">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Sign In</a>
+        </p>
+
+        <p class="footer">
+            Developed with ❤️ by Tarun Upadhyay
+        </p>
+
+    </div>
+
+</body>
+</html>

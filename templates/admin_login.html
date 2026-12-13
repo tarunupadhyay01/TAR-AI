@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAR AI | Admin Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #07111f;
+            color: white;
+        }
+
+        .login-box {
+            width: 90%;
+            max-width: 420px;
+            padding: 40px;
+            background: #101f33;
+            border: 1px solid #1769aa;
+            border-radius: 18px;
+            box-shadow: 0 0 30px #0878cc33;
+        }
+
+        .logo {
+            text-align: center;
+            color: #35aaff;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #9aabc0;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 35px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 18px;
+            border: 1px solid #294866;
+            border-radius: 9px;
+            background: #091727;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #35aaff;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #1689e8;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0871c5;
+        }
+
+        .error {
+            color: #ff7777;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #55b7ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-box">
+        <div class="logo">✦ TAR AI</div>
+        <div class="subtitle">ADMIN CONTROL PANEL</div>
+
+        <h2>Admin Login</h2>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <input type="email" name="email"
+                   placeholder="Admin Email" required>
+
+            <input type="password" name="password"
+                   placeholder="Admin Password" required>
+
+            <button type="submit">Access Dashboard →</button>
+        </form>
+
+        <a href="{{ url_for('login') }}" class="back">
+            ← Back to User Login
+        </a>
+    </div>
+</body>
+</html>
