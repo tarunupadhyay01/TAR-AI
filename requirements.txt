@@ -1,6 +1,8 @@
-
-flask
+Flask
 python-dotenv
-openai
-anthropic
 google-genai
+pypdf
+requests
+starlette
+hypercorn
+a2wsgi
