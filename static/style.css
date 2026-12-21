@@ -855,3 +855,54 @@ body {
 .input-container {
     flex-shrink: 0;
 }
+/* =====================================
+   FIXED SIDEBAR PROFILE & LOGOUT
+===================================== */
+
+.sidebar {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+/* Chat history will scroll independently */
+.history {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin-top: 25px;
+}
+
+/* Profile stays fixed */
+.profile {
+    flex-shrink: 0;
+    margin-top: 0;
+    padding: 12px;
+}
+
+/* Logout stays at the bottom */
+.sidebar-logout {
+    flex-shrink: 0;
+    margin-top: 0;
+    padding: 15px;
+    border-top: 1px solid var(--border);
+}
+
+/* Smooth scrollbar */
+.history::-webkit-scrollbar {
+    width: 5px;
+}
+
+.history::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+
+/* Keep sidebar elements in correct order */
+.sidebar-header,
+.new-chat {
+    flex-shrink: 0;
+}
