@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TAR AI - Your Personal AI Assistant</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/png" href="/static/logo.png?v=3">
+
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-header">
+                <h2 class="logo">✦ TAR AI</h2>
+            </div>
+
+            <button class="new-chat" onclick="newChat()">
+                <span>＋</span>
+                New Chat
+            </button>
+
+            <!-- CHAT HISTORY -->
+            <div class="history">
+
+                <p class="history-title">YOUR CHATS</p>
+
+                <div id="chatHistory"></div>
+
+            </div>
+
+            <!-- USER PROFILE -->
+            <div class="profile">
+
+                <div class="avatar">T</div>
+
+                <div class="profile-info">
+                    <strong>Tarun</strong>
+                    <small>Personal AI</small>
+                </div>
+
+            </div>
+
+            <!-- LOGOUT -->
+            <div class="sidebar-logout">
+
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <span>🚪</span>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="topbar-title">
+
+                    <h3>TAR AI</h3>
+
+                    <span class="model-label">
+                        Gemini AI
+                    </span>
+
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button
+                        id="themeToggle"
+                        class="theme-toggle"
+                        onclick="toggleTheme()"
+                        title="Change theme">
+
+                        ☀️ Light Mode
+
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- CHAT AREA -->
+            <section class="chat-area" id="chatArea">
+
+                <!-- WELCOME SCREEN -->
+                <div class="welcome" id="welcome">
+
+                    <div class="sparkle">✦</div>
+
+                    <h1>How can I help you today?</h1>
+
+                    <p>
+                        Your intelligent AI assistant.
+                        Ask anything and explore new possibilities.
+                    </p>
+
+
+                    <!-- SUGGESTIONS -->
+                    <div class="suggestions">
+
+                        <button onclick="suggest('Explain Python programming')">
+                            💻 Learn Python
+                        </button>
+
+                        <button onclick="suggest('Help me build a website')">
+                            🌐 Build a website
+                        </button>
+
+                        <button onclick="suggest('Explain Artificial Intelligence')">
+                            🤖 Explore AI
+                        </button>
+
+                        <button onclick="suggest('Write a professional email')">
+                            ✍️ Write something
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CHAT MESSAGES -->
+                <div id="messages"></div>
+
+            </section>
+
+
+            <!-- INPUT SECTION -->
+            <footer class="input-container">
+
+                <!-- VISION CALL STATUS -->
+                <div class="voice-call-container">
+
+                    <button
+                        id="endCallBtn"
+                        class="end-call-btn"
+                        onclick="endVoiceCall()"
+                        style="display:none;">
+
+                        🔴 End Call
+
+                    </button>
+
+                    <span id="callStatus">
+                        VISION is ready
+                    </span>
+
+                </div>
+
+
+                <!-- MESSAGE INPUT -->
+                <div class="input-box">
+
+                    <!-- FILE UPLOAD -->
+                    <input
+                        type="file"
+                        id="fileUpload"
+                        accept=".pdf,image/png,image/jpeg,image/jpg"
+                        multiple
+                        hidden
+                    >
+
+                    <button
+                        type="button"
+                        id="attachFileBtn"
+                        class="attach-file-btn"
+                        onclick="document.getElementById('fileUpload').click()"
+                        title="Attach PDF or Image">
+
+                        📎
+
+                    </button>
+
+
+                    <!-- SELECTED FILES -->
+                    <span id="selectedFiles"></span>
+
+
+                    <!-- TEXTAREA -->
+                    <textarea
+                        id="userInput"
+                        placeholder="Message TAR AI..."
+                        rows="1"
+                        onkeydown="handleKey(event)"
+                        oninput="updatePrimaryButton()">
+                    </textarea>
+
+
+                    <!-- MICROPHONE -->
+                    <button
+                        class="voice-btn"
+                        id="voiceBtn"
+                        onclick="startVoiceRecognition()"
+                        title="Speak">
+
+                        🎤
+
+                    </button>
+
+
+                    <!-- SMART CALL / SEND BUTTON -->
+                    <button
+                        class="send-btn"
+                        id="primaryActionBtn"
+                        onclick="handlePrimaryAction()"
+                        title="Talk to VISION">
+
+                        <span id="primaryActionIcon">📞</span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- FOOTER INFORMATION -->
+                <div class="footer-info">
+
+                    <p>
+                        AI can make mistakes.
+                        Verify important information.
+                    </p>
+
+                    <p>
+                        Developed with ❤️ by
+                        <strong>Tarun Upadhyay</strong>
+                    </p>
+
+                </div>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="/static/script.js"></script>
+
+</body>
+
+</html>
