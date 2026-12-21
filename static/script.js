@@ -479,22 +479,22 @@ function startVisionListening() {
         return;
     }
 
-    recognition = new SpeechRecognition();
-    recognition.lang = "hi-IN";
-    recognition.continuous = true;
-    recognition.interimResults = false;
+    visionRecognition = new SpeechRecognition();
 
-    recognition.onresult = (event) => {
+    visionRecognition.lang = "hi-IN";
+    visionRecognition.continuous = true;
+    visionRecognition.interimResults = false;
+
+    visionRecognition.onresult = (event) => {
         if (visionAudio && !visionAudio.paused) {
             visionAudio.pause();
             visionAudio.currentTime = 0;
         }
+
         const transcript =
             event.results[event.results.length - 1][0].transcript;
 
         if (voiceSocket && voiceSocket.readyState === WebSocket.OPEN) {
-            if (visionAudio) visionAudio.pause();
-
             voiceSocket.send(JSON.stringify({
                 type: "text",
                 message: transcript
@@ -505,20 +505,20 @@ function startVisionListening() {
         }
     };
 
-    recognition.onerror = (event) => {
+    visionRecognition.onerror = (event) => {
         document.getElementById("callStatus").textContent =
             "Mic error: " + event.error;
     };
 
-    recognition.onend = () => {
+    visionRecognition.onend = () => {
         if (voiceSocket && voiceSocket.readyState === WebSocket.OPEN) {
             try {
-                recognition.start();
-            } catch (error) { }
+                visionRecognition.start();
+            } catch (error) {}
         }
     };
 
-    recognition.start();
+    visionRecognition.start();
 }
 
 
