@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+instance/
+tempCodeRunnerFile.py
+test_voice.py
+vision_test.mp3
