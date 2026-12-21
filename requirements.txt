@@ -1,0 +1,6 @@
+
+flask
+python-dotenv
+openai
+anthropic
+google-genai
