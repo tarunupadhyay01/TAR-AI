@@ -412,7 +412,8 @@ let visionAudio = null;
 let visionRecognition = null;
 
 function startVoiceCall() {
-    voiceSocket = new WebSocket("ws://127.0.0.1:8000/voice");
+    const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+voiceSocket = new WebSocket(`${wsProtocol}//${window.location.host}/voice`);
 
     voiceSocket.onopen = () => {
         document.getElementById("callStatus").textContent =
