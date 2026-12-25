@@ -26,7 +26,7 @@ app.secret_key = os.getenv("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("SECRET_KEY missing in .env file")
 
-DATABASE = "/tmp/tar_ai.db"
+DATABASE = "tar_ai.db"
 
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key else None
