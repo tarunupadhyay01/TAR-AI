@@ -1,3 +1,4 @@
+
 import time
 import os
 import sqlite3
@@ -7,7 +8,6 @@ from flask import (
     Flask, render_template, request,
     jsonify, redirect, url_for, session
 )
-
 from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash, check_password_hash
 from google import genai
@@ -19,14 +19,21 @@ from werkzeug.utils import secure_filename
 load_dotenv()
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 app.secret_key = os.getenv("SECRET_KEY")
 
 if not app.secret_key:
-    raise RuntimeError("SECRET_KEY missing in .env file")
+    raise RuntimeError("SECRET_KEY missing in environment variables")
 
-DATABASE = "tar_ai.db"
+DATABASE = os.getenv(
+    "DATABASE_PATH",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "tar_ai.db")
+)
+
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+ADMIN_NAME = os.getenv("ADMIN_NAME", "Tarun Upadhyay").strip()
 
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key else None
@@ -82,7 +89,6 @@ def init_db():
             )
         """)
 
-        # CHAT CONVERSATIONS TABLE
         conn.execute("""
             CREATE TABLE IF NOT EXISTS conversations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,7 +100,6 @@ def init_db():
             )
         """)
 
-        # CHAT MESSAGES TABLE
         conn.execute("""
             CREATE TABLE IF NOT EXISTS messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -107,6 +112,57 @@ def init_db():
             )
         """)
 
+        # FIXED ADMIN SETUP
+        if not ADMIN_EMAIL or not ADMIN_PASSWORD:
+            raise RuntimeError(
+                "ADMIN_EMAIL and ADMIN_PASSWORD must be set."
+            )
+
+        if len(ADMIN_PASSWORD) < 8:
+            raise RuntimeError(
+                "ADMIN_PASSWORD must be at least 8 characters."
+            )
+
+        # Remove admin role from every other account
+        conn.execute("""
+            UPDATE users
+            SET role = 'user'
+            WHERE role = 'admin'
+            AND lower(email) != ?
+        """, (ADMIN_EMAIL,))
+
+        admin_user = conn.execute("""
+            SELECT id FROM users
+            WHERE lower(email) = ?
+        """, (ADMIN_EMAIL,)).fetchone()
+
+        admin_password_hash = generate_password_hash(
+            ADMIN_PASSWORD
+        )
+
+        if admin_user:
+            conn.execute("""
+                UPDATE users
+                SET name = ?,
+                    password = ?,
+                    role = 'admin',
+                    is_blocked = 0
+                WHERE id = ?
+            """, (
+                ADMIN_NAME or "Tarun Upadhyay",
+                admin_password_hash,
+                admin_user["id"]
+            ))
+        else:
+            conn.execute("""
+                INSERT INTO users
+                (name, email, password, role, is_blocked)
+                VALUES (?, ?, ?, 'admin', 0)
+            """, (
+                ADMIN_NAME or "Tarun Upadhyay",
+                ADMIN_EMAIL,
+                admin_password_hash
+            ))
 
 
 init_db()
@@ -146,10 +202,11 @@ def admin_required(func):
             return "Access Denied: Admin only", 403
 
         with get_db() as conn:
-            user = conn.execute(
-                "SELECT role, is_blocked FROM users WHERE id = ?",
-                (session["user_id"],)
-            ).fetchone()
+            user = conn.execute("""
+                SELECT role, is_blocked
+                FROM users
+                WHERE id = ?
+            """, (session["user_id"],)).fetchone()
 
         if (
             not user
@@ -165,7 +222,6 @@ def admin_required(func):
 
 
 # HOME
-
 @app.route("/")
 def home():
     if "user_id" not in session:
@@ -175,7 +231,6 @@ def home():
         "index.html",
         username=session.get("name")
     )
-
 
 
 # USER REGISTRATION
@@ -192,6 +247,9 @@ def register():
 
         if not name or not email or not password:
             error = "All fields are required."
+
+        elif email == ADMIN_EMAIL:
+            error = "This email is reserved for the administrator."
 
         elif len(password) < 8:
             error = "Password must be at least 8 characters."
@@ -213,6 +271,7 @@ def register():
                 error = "Email already registered."
 
     return render_template("register.html", error=error)
+
 
 # CREATE NEW CHAT
 @app.route("/api/conversations", methods=["POST"])
@@ -334,27 +393,34 @@ def admin_login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
-        with get_db() as conn:
-            user = conn.execute(
-                "SELECT * FROM users WHERE email = ? AND role = 'admin'",
-                (email,)
-            ).fetchone()
-
-        if user and check_password_hash(user["password"], password):
-
-            if user["is_blocked"]:
-                error = "Admin account is blocked."
-
-            else:
-                session.clear()
-                session["user_id"] = user["id"]
-                session["name"] = user["name"]
-                session["role"] = "admin"
-
-                return redirect(url_for("admin_dashboard"))
+        # Only configured admin email is allowed
+        if email != ADMIN_EMAIL:
+            error = "Invalid admin credentials."
 
         else:
-            error = "Invalid admin credentials."
+            with get_db() as conn:
+                user = conn.execute("""
+                    SELECT * FROM users
+                    WHERE email = ? AND role = 'admin'
+                """, (ADMIN_EMAIL,)).fetchone()
+
+            if user and check_password_hash(
+                user["password"], password
+            ):
+
+                if user["is_blocked"]:
+                    error = "Admin account is blocked."
+
+                else:
+                    session.clear()
+                    session["user_id"] = user["id"]
+                    session["name"] = user["name"]
+                    session["role"] = "admin"
+
+                    return redirect(url_for("admin_dashboard"))
+
+            else:
+                error = "Invalid admin credentials."
 
     return render_template("admin_login.html", error=error)
 
@@ -389,7 +455,6 @@ def admin_dashboard():
             WHERE role = 'user'
             ORDER BY id DESC
         """).fetchall()
-        print("ADMIN DASHBOARD TEMPLATE: admin.html")
 
     return render_template(
         "admin.html",
@@ -401,8 +466,8 @@ def admin_dashboard():
         users=users
     )
 
-# ADMIN DAILY USAGE API
 
+# CHAT API
 @app.route("/api/chat", methods=["POST"])
 @login_required
 def chat():
@@ -410,7 +475,7 @@ def chat():
     try:
         if not client:
             return jsonify({
-                "error": "Gemini API key missing in .env"
+                "error": "Gemini API key missing."
             }), 500
 
         data = request.form
@@ -418,26 +483,26 @@ def chat():
         conversation_id = data.get("conversation_id")
 
         files = request.files.getlist("files")
-        print("FILES RECEIVED:", len(files))
-        print("TAR AI CHAT ROUTE IS RUNNING")
 
-        for file in files:
-            print("FILE NAME:", file.filename)
-            print("FILE TYPE:", file.mimetype)
-        
         pdf_text = ""
         image_parts = []
         attachment_names = []
 
         if not message and not files:
-            return jsonify({"error": "Please enter a message or attach a file"}), 400
+            return jsonify({
+                "error": "Please enter a message or attach a file"
+            }), 400
 
         if not conversation_id:
-            return jsonify({"error": "Conversation ID is required"}), 400
+            return jsonify({
+                "error": "Conversation ID is required"
+            }), 400
 
         if len(files) > 5:
-            return jsonify({"error": "Maximum 5 files allowed"}), 400
-        
+            return jsonify({
+                "error": "Maximum 5 files allowed"
+            }), 400
+
         allowed_types = [
             "application/pdf",
             "image/jpeg",
@@ -478,17 +543,8 @@ def chat():
                     )
                 )
 
-        print("PDF TEXT LENGTH:", len(pdf_text))
-        print("IMAGE PARTS COUNT:", len(image_parts))
-        print("ATTACHMENT NAMES:", attachment_names)
-
-
-       
-
-        
         with get_db() as conn:
 
-            # Verify chat ownership
             chat = conn.execute("""
                 SELECT id, title
                 FROM conversations
@@ -500,11 +556,12 @@ def chat():
                     "error": "Conversation not found"
                 }), 404
 
-            # Save user message with attachment names
             saved_message = message
 
             if attachment_names:
-                saved_message += "\n\nAttachments: " + ", ".join(attachment_names)
+                saved_message += "\n\nAttachments: " + ", ".join(
+                    attachment_names
+                )
 
             conn.execute("""
                 INSERT INTO messages
@@ -512,32 +569,26 @@ def chat():
                 VALUES (?, ?, ?)
             """, (conversation_id, "user", saved_message))
 
-        # Gemini prompt
-        
         prompt = (
             "You are TAR AI, developed by Tarun Upadhyay and powered by Google Gemini. "
             "Never claim Google developed TAR AI. "
             "If asked who developed you, say: "
             "I am TAR AI, developed by Tarun Upadhyay and powered by Google Gemini.\n\n"
-
             "Answer the user's actual question directly and naturally. "
             "Do not mention uploaded PDFs, images, attachments, or missing files "
             "unless the user specifically asks about them or their contents. "
             "If files are attached and relevant to the user's question, analyze them. "
             "Never add unnecessary notes about empty PDF content.\n\n"
-
             "User message: " + message +
             "\n\nPDF content:\n" + pdf_text
         )
 
-
         gemini_contents = [prompt]
         gemini_contents.extend(image_parts)
 
-        
-        # Gemini API with automatic retry
         response = None
         max_retries = 3
+        gemini_start = time.time()
 
         for attempt in range(max_retries):
             try:
@@ -550,8 +601,14 @@ def chat():
             except Exception as e:
                 error_text = str(e)
 
-                if "503" in error_text or "UNAVAILABLE" in error_text or "429" in error_text:
-                    print(f"Gemini temporary error. Retry {attempt + 1}/{max_retries}")
+                if (
+                    "503" in error_text
+                    or "UNAVAILABLE" in error_text
+                    or "429" in error_text
+                ):
+                    print(
+                        f"Gemini temporary error. Retry {attempt + 1}/{max_retries}"
+                    )
 
                     if attempt < max_retries - 1:
                         time.sleep(2 ** (attempt + 1))
@@ -560,27 +617,28 @@ def chat():
                 else:
                     raise
 
+        print(
+            "GEMINI RESPONSE TIME:",
+            round(time.time() - gemini_start, 2),
+            "seconds"
+        )
+
         reply = response.text or "Sorry, I couldn't generate a response."
-
-
 
         with get_db() as conn:
 
-            # Save TAR AI reply
             conn.execute("""
                 INSERT INTO messages
                 (conversation_id, role, content)
                 VALUES (?, ?, ?)
             """, (conversation_id, "assistant", reply))
 
-            # Update conversation time
             conn.execute("""
                 UPDATE conversations
                 SET updated_at = CURRENT_TIMESTAMP
                 WHERE id = ?
             """, (conversation_id,))
 
-            # Save usage log
             conn.execute("""
                 INSERT INTO chat_logs (user_id)
                 VALUES (?)
@@ -591,10 +649,8 @@ def chat():
             "conversation_id": conversation_id
         })
 
-    
     except Exception as e:
         error_text = str(e)
-
         print("TAR AI ERROR:", error_text)
 
         if (
@@ -664,7 +720,6 @@ def health():
     })
 
 
-
 # DELETE CONVERSATION
 @app.route("/api/conversations/<int:conversation_id>", methods=["DELETE"])
 @login_required
@@ -696,6 +751,7 @@ def delete_conversation(conversation_id):
         "success": True,
         "message": "Conversation deleted"
     })
+
 
 # RENAME CONVERSATION
 @app.route("/api/conversations/<int:conversation_id>", methods=["PATCH"])
@@ -734,7 +790,6 @@ def rename_conversation(conversation_id):
         "success": True,
         "title": title
     })
-
 
 
 if __name__ == "__main__":
